@@ -24,8 +24,9 @@ if [[ "$mode" != --build-only ]] && pgrep -x PlotMech >/dev/null; then
   fi
 fi
 
-swift build -c release
-executable="$(swift build -c release --show-bin-path)/PlotMech"
+target="${TARGET_ARCH:-$(uname -m)}"
+swift build --arch "$target" -c release
+executable="$(swift build --arch "$target" -c release --show-bin-path)/PlotMech"
 
 # Build a standalone Python helper so the installed app needs only MacTeX.
 python="${PYTHON:-python3}"
@@ -47,7 +48,7 @@ cp PlotMech.icns "$contents/Resources/"
 cp "$root/examples/Reference.plotmech" "$contents/Resources/"
 cd "$root"
 "$python" -c 'from plotmech.model import COLORS; import json; print(json.dumps(COLORS))' > "$contents/Resources/palette.json"
-"$python" -m PyInstaller --noconfirm --onedir --name engine \
+"$python" -m PyInstaller --noconfirm --onedir --target-arch "$target" --name engine \
   --distpath "$contents/Resources" --workpath "$work/build" --specpath "$work" \
   --add-data "$root/plotmech/template.tex:plotmech" "$root/engine.py"
 plutil -lint "$contents/Info.plist"

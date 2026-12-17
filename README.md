@@ -26,6 +26,8 @@ Linux starts with an unsaved copy of the reference profile. Choose **New** for a
 
 ## Start on macOS
 
+Download a prebuilt app from the latest successful [macOS build](https://github.com/karoly-kubicsko/plotmech-Codex/actions/workflows/macos.yml). Sign in to GitHub and select **PlotMech-macOS-Intel** for an Intel Mac or **PlotMech-macOS-Apple-Silicon** for an M-series Mac. Extract both ZIP files and move PlotMech.app into Applications. Prebuilt apps include the plotting engine and require no Xcode or Python installation.
+
 Use macOS 14 or newer and install [MacTeX](https://www.tug.org/mactex/). The SwiftUI app uses native Liquid Glass controls on macOS 26 and standard controls on earlier versions. The grid uses AppKit and the preview uses PDFKit.
 
 To build from source, install Xcode 26 and Python 3.10 or newer with venv support. Select the full Xcode installation in Xcode's command line tools settings. Run this from the extracted source directory.

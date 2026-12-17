@@ -10,20 +10,38 @@ permissions:
 
 jobs:
   macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Intel
+            arch: x86_64
+            python: x64
+          - platform: Apple-Silicon
+            arch: arm64
+            python: arm64
     runs-on: macos-26
+    env:
+      TARGET_ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          architecture: ${{ matrix.python }}
       - name: Test Swift workbook handling
         run: |
           xcodebuild -version
           swift test --package-path macOS
       - name: Build native app and local engine
-        run: macOS/script/build_and_run.sh --build-only
+        run: arch -"$TARGET_ARCH" /bin/bash macOS/script/build_and_run.sh --build-only
       - name: Check packaged generator and resources
         run: |
+          contents=macOS/dist/PlotMech.app/Contents
+          for binary in "$contents/MacOS/PlotMech" "$contents/Resources/engine/engine"; do
+            file "$binary"
+            lipo "$binary" -verify_arch "$TARGET_ARCH"
+          done
           codesign --verify --deep --strict macOS/dist/PlotMech.app
           python3 - <<'PY'
           import json, pathlib, subprocess
@@ -40,9 +58,9 @@ jobs:
           assert "-24.0" in source and r"\end{document}" in source
           PY
       - name: Archive app preserving symlinks and permissions
-        run: ditto -c -k --sequesterRsrc --keepParent macOS/dist/PlotMech.app PlotMech.zip
+        run: ditto -c -k --sequesterRsrc --keepParent macOS/dist/PlotMech.app PlotMech-${{ matrix.platform }}.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: PlotMech-macOS
-          path: PlotMech.zip
+          name: PlotMech-macOS-${{ matrix.platform }}
+          path: PlotMech-${{ matrix.platform }}.zip
           if-no-files-found: error
