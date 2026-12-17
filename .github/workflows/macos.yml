@@ -21,6 +21,7 @@ jobs:
             arch: arm64
             python: arm64
     runs-on: macos-26
+    timeout-minutes: 15
     env:
       TARGET_ARCH: ${{ matrix.arch }}
     steps:
@@ -34,7 +35,7 @@ jobs:
           xcodebuild -version
           swift test --package-path macOS
       - name: Build native app and local engine
-        run: arch -"$TARGET_ARCH" /bin/bash macOS/script/build_and_run.sh --build-only
+        run: macOS/script/build_and_run.sh --build-only
       - name: Check packaged generator and resources
         run: |
           contents=macOS/dist/PlotMech.app/Contents
@@ -63,4 +64,21 @@ jobs:
         with:
           name: PlotMech-macOS-${{ matrix.platform }}
           path: PlotMech-${{ matrix.platform }}.zip
+          if-no-files-found: error
+
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify Debian package
+        run: |
+          ./packaging/build-deb.sh
+          dpkg-deb -x dist/*.deb "$RUNNER_TEMP/package"
+          cd "$RUNNER_TEMP/package/usr/share/plotmech"
+          python3 engine.py examples/Reference.plotmech "$RUNNER_TEMP/profile.tex"
+          grep -F 'BEGIN PLOTMECH DATA' "$RUNNER_TEMP/profile.tex"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PlotMech-Linux-Debian-Ubuntu
+          path: dist/*.deb
           if-no-files-found: error

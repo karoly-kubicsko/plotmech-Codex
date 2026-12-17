@@ -30,13 +30,13 @@ executable="$(swift build --arch "$target" -c release --show-bin-path)/PlotMech"
 
 # Build a standalone Python helper so the installed app needs only MacTeX.
 python="${PYTHON:-python3}"
-"$python" -c 'import sys; assert sys.version_info >= (3, 10), "Use Python 3.10 or later"'
+arch -"$target" "$python" -c 'import sys; assert sys.version_info >= (3, 10), "Use Python 3.10 or later"'
 if [[ ! -x .build/venv/bin/python ]]; then
-  "$python" -m venv .build/venv
+  arch -"$target" "$python" -m venv .build/venv
 fi
 python="$project/.build/venv/bin/python"
-if ! "$python" -m PyInstaller --version >/dev/null 2>&1; then
-  "$python" -m pip install 'pyinstaller>=6.10,<7'
+if ! arch -"$target" "$python" -m PyInstaller --version >/dev/null 2>&1; then
+  arch -"$target" "$python" -m pip install 'pyinstaller>=6.10,<7'
 fi
 work="$(mktemp -d "$project/.build/packaging.XXXXXXXX")"
 trap 'rm -rf "$work"' EXIT
@@ -47,8 +47,8 @@ cp Info.plist "$contents/"
 cp PlotMech.icns "$contents/Resources/"
 cp "$root/examples/Reference.plotmech" "$contents/Resources/"
 cd "$root"
-"$python" -c 'from plotmech.model import COLORS; import json; print(json.dumps(COLORS))' > "$contents/Resources/palette.json"
-"$python" -m PyInstaller --noconfirm --onedir --target-arch "$target" --name engine \
+arch -"$target" "$python" -c 'from plotmech.model import COLORS; import json; print(json.dumps(COLORS))' > "$contents/Resources/palette.json"
+arch -"$target" "$python" -m PyInstaller --noconfirm --onedir --target-arch "$target" --name engine \
   --distpath "$contents/Resources" --workpath "$work/build" --specpath "$work" \
   --add-data "$root/plotmech/template.tex:plotmech" "$root/engine.py"
 plutil -lint "$contents/Info.plist"
