@@ -1,0 +1,134 @@
+% PlotMech | standalone Gibbs free-energy profile | compile with pdfLaTeX
+% In linked mode, make styling changes outside the generated data block.
+\RequirePackage{fix-cm}
+\documentclass[11pt,tikz,border=2pt]{standalone}
+\usepackage{pgfplots}
+\usepackage{amsmath,graphicx}
+\pgfplotsset{compat=1.17}
+
+% The generated settings define the fonts and line widths used below.
+\pgfplotsset{profile/.style={
+    scale only axis, clip=false,
+    ylabel={$\Delta G \,/\, \big(\mathrm{kcal}\cdot\mathrm{mol}^{-1}\big)$},
+    xtick=\empty, axis x line=none, axis y line=left,
+    axis line style={-}, tick align=outside,
+    tick label style={font=\ProfileFont},
+    ylabel style={font=\AxisFont}
+}}
+\tikzset{
+    plateau/.style={line width=\LevelWidth,line cap=round},
+    link/.style={line width=\LinkWidth,dashed}
+}
+% Arguments for both commands are colour, x start, G start, x end, G end.
+\newcommand{\Connector}[5]{%
+    \draw[link,color=#1] (axis cs:#2,#3) -- (axis cs:#4,#5);}
+\newcommand{\Level}[5]{%
+    \draw[plateau,color=#1] (axis cs:#2,#3) -- (axis cs:#4,#5);}
+
+\newcommand{\State}[2]{\textbf{#1}$_{#2}$}
+\newcommand{\Energy}[1]{$\mathbf{#1}$}
+\newsavebox{\AnnotationBox}
+% Arguments are x, G, vertical offset (pt), maximum width (pt), text.
+\newcommand{\Annotation}[5]{%
+    \node[inner sep=0pt,outer sep=0pt,yshift=#3pt,font=\ProfileFont]
+      at (axis cs:#1,#2) {%
+        \sbox{\AnnotationBox}{#5}%
+        \ifdim\wd\AnnotationBox>#4pt
+          \resizebox{#4pt}{!}{\usebox{\AnnotationBox}}%
+        \else
+          \usebox{\AnnotationBox}%
+        \fi};}
+
+\begin{document}
+% BEGIN PLOTMECH DATA
+\definecolor{path0}{RGB}{204,0,0}
+\definecolor{path1}{RGB}{0,153,51}
+\definecolor{path2}{RGB}{15,140,207}
+\def\ProfileFont{\fontsize{11}{13.200}\selectfont}
+\def\AxisFont{\fontsize{17.050}{19.800}\selectfont}
+\def\LevelWidth{3pt}
+\def\LinkWidth{2.000pt}
+% Worksheet rows 2 to 10
+\begin{tikzpicture}
+\begin{axis}[profile,
+  width=28.5315cm, height=17.4184cm,
+  xmin=-0.5, xmax=17.5,
+  ymin=-26, ymax=8, ytick distance=5]
+\Connector{path0}{1}{0}{2}{0.9}
+\Connector{path1}{1}{0}{2}{2.1}
+\Connector{path2}{1}{0}{2}{4.6}
+\Connector{path0}{3}{0.9}{4}{-24}
+\Connector{path1}{3}{2.1}{4}{-17.6}
+\Connector{path2}{3}{4.6}{4}{-15.3}
+\Connector{path0}{5}{-24}{6}{-17.1}
+\Connector{path1}{5}{-17.6}{6}{-12}
+\Connector{path2}{5}{-15.3}{6}{-7.8}
+\Connector{path0}{7}{-17.1}{8}{-23.4}
+\Connector{path1}{7}{-12}{8}{-18.6}
+\Connector{path2}{7}{-7.8}{8}{-16.1}
+\Connector{path0}{9}{-23.4}{10}{5.5}
+\Connector{path1}{9}{-18.6}{10}{-8.2}
+\Connector{path2}{9}{-16.1}{10}{-9.7}
+\Connector{path0}{11}{5.5}{12}{-12.7}
+\Connector{path1}{11}{-8.2}{12}{-12.1}
+\Connector{path2}{11}{-9.7}{12}{-10.6}
+\Connector{path0}{13}{-12.7}{14}{-11.3}
+\Connector{path1}{13}{-12.1}{14}{-7.1}
+\Connector{path2}{13}{-10.6}{14}{-3.8}
+\Connector{path0}{15}{-11.3}{16}{-14.6}
+\Connector{path1}{15}{-7.1}{16}{-10}
+\Connector{path2}{15}{-3.8}{16}{-6}
+\Level{black}{0}{0}{1}{0}
+\Annotation{0.5}{0}{-8.760}{81.180}{\State{RC}{0}\enspace \State{RC}{1}\enspace \State{RC}{2}}
+\Level{path0}{2}{0.9}{3}{0.9}
+\Level{path1}{2}{2.1}{3}{2.1}
+\Level{path2}{2}{4.6}{3}{4.6}
+\Annotation{2.5}{0.9}{-8.760}{41.637}{\State{TS1}{0}\hspace{0.32em}\Energy{0.9}}
+\Annotation{2.5}{2.1}{8.760}{47.655}{\State{TS1}{1}\hspace{0.32em}\Energy{2.1}}
+\Annotation{2.5}{4.6}{8.760}{56.375}{\State{TS1}{2}\hspace{0.32em}\Energy{4.6}}
+\Level{path0}{4}{-24}{5}{-24}
+\Level{path1}{4}{-17.6}{5}{-17.6}
+\Level{path2}{4}{-15.3}{5}{-15.3}
+\Annotation{4.5}{-24}{-8.760}{56.375}{\State{I1}{0}\hspace{0.32em}\Energy{-24.0}}
+\Annotation{4.5}{-17.6}{-8.760}{56.375}{\State{I1}{1}\hspace{0.32em}\Energy{-17.6}}
+\Annotation{4.5}{-15.3}{-8.760}{46.806}{\State{I1}{2}\hspace{0.32em}\Energy{-15.3}}
+\Level{path0}{6}{-17.1}{7}{-17.1}
+\Level{path1}{6}{-12}{7}{-12}
+\Level{path2}{6}{-7.8}{7}{-7.8}
+\Annotation{6.5}{-17.1}{8.760}{56.375}{\State{TS2}{0}\hspace{0.32em}\Energy{-17.1}}
+\Annotation{6.5}{-12}{8.760}{56.375}{\State{TS2}{1}\hspace{0.32em}\Energy{-12.0}}
+\Annotation{6.5}{-7.8}{8.760}{56.375}{\State{TS2}{2}\hspace{0.32em}\Energy{-7.8}}
+\Level{path0}{8}{-23.4}{9}{-23.4}
+\Level{path1}{8}{-18.6}{9}{-18.6}
+\Level{path2}{8}{-16.1}{9}{-16.1}
+\Annotation{8.5}{-23.4}{-8.760}{56.375}{\State{I2}{0}\hspace{0.32em}\Energy{-23.4}}
+\Annotation{8.5}{-18.6}{-8.760}{52.792}{\State{I2}{1}\hspace{0.32em}\Energy{-18.6}}
+\Annotation{8.5}{-16.1}{-8.760}{53.643}{\State{I2}{2}\hspace{0.32em}\Energy{-16.1}}
+\Level{path2}{10}{-9.7}{11}{-9.7}
+\Level{path1}{10}{-8.2}{11}{-8.2}
+\Level{path0}{10}{5.5}{11}{5.5}
+\Annotation{10.5}{-9.7}{8.760}{44.970}{\State{TS3}{2}\hspace{0.32em}\Energy{-9.7}}
+\Annotation{10.5}{-8.2}{8.760}{56.375}{\State{TS3}{1}\hspace{0.32em}\Energy{-8.2}}
+\Annotation{10.5}{5.5}{8.760}{56.375}{\State{TS3}{0}\hspace{0.32em}\Energy{5.5}}
+\Level{path0}{12}{-12.7}{13}{-12.7}
+\Level{path1}{12}{-12.1}{13}{-12.1}
+\Level{path2}{12}{-10.6}{13}{-10.6}
+\Annotation{12.5}{-12.7}{-8.760}{56.375}{\State{I3}{0}\hspace{0.32em}\Energy{-12.7}}
+\Annotation{12.5}{-12.1}{8.760}{43.773}{\State{I3}{1}\hspace{0.32em}\Energy{-12.1}}
+\Annotation{12.5}{-10.6}{8.760}{43.066}{\State{I3}{2}\hspace{0.32em}\Energy{-10.6}}
+\Level{path0}{14}{-11.3}{15}{-11.3}
+\Level{path1}{14}{-7.1}{15}{-7.1}
+\Level{path2}{14}{-3.8}{15}{-3.8}
+\Annotation{14.5}{-11.3}{8.760}{56.375}{\State{TS4}{0}\hspace{0.32em}\Energy{-11.3}}
+\Annotation{14.5}{-7.1}{8.760}{56.375}{\State{TS4}{1}\hspace{0.32em}\Energy{-7.1}}
+\Annotation{14.5}{-3.8}{8.760}{56.375}{\State{TS4}{2}\hspace{0.32em}\Energy{-3.8}}
+\Level{path0}{16}{-14.6}{17}{-14.6}
+\Level{path1}{16}{-10}{17}{-10}
+\Level{path2}{16}{-6}{17}{-6}
+\Annotation{16.5}{-14.6}{-8.760}{56.375}{\State{PC}{0}\hspace{0.32em}\Energy{-14.6}}
+\Annotation{16.5}{-10}{-8.760}{56.375}{\State{PC}{1}\hspace{0.32em}\Energy{-10.0}}
+\Annotation{16.5}{-6}{-8.760}{56.375}{\State{PC}{2}\hspace{0.32em}\Energy{-6.0}}
+\end{axis}
+\end{tikzpicture}
+% END PLOTMECH DATA
+\end{document}

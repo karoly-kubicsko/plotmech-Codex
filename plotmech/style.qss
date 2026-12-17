@@ -1,0 +1,34 @@
+QMainWindow, QWidget#main { background: white; }
+QMenuBar { background: #f7fafb; padding: 2px 6px; color: #2d4352; }
+QMenuBar::item { padding: 3px 8px; border-radius: 4px; }
+QMenuBar::item:selected, QMenu::item:selected { background: #dbefed; color: #075952; }
+QMenu { background: white; padding: 4px; border: 1px solid #d5dfe6; }
+QMenu::item { padding: 6px 26px; }
+QMenu::separator { height: 1px; background: #dce5eb; margin: 4px; }
+QWidget#header, QWidget#strip { background: white; border-bottom: 1px solid #d5dfe6; }
+QWidget#sheets { background: #f7fafb; border-top: 1px solid #d5dfe6; }
+QLabel#brand { font-size: 17px; font-weight: bold; color: #16363d; padding-right: 10px; }
+QLabel#hint { font-size: 12px; color: #536978; background: #f7fafb;
+              padding: 8px 12px; border-top: 1px solid #dce5eb; }
+QToolButton#plain, QToolButton#tab, QToolButton#primary, QToolButton#outline {
+    color: #28444f; background: transparent; padding: 6px 8px; border-radius: 6px;
+    border: 1px solid transparent;
+}
+QToolButton#tab { font-weight: 600; }
+QToolButton#tab:checked { background: #dff3ef; color: #086359; }
+QToolButton#outline { border-color: #c9d6dd; padding: 8px 12px; }
+QToolButton#plain:hover, QToolButton#tab:hover, QToolButton#outline:hover { background: #eaf3f5; }
+QToolButton#primary { color: white; background: #096e66; font-weight: bold; padding: 8px 16px; }
+QToolButton#primary:hover { background: #065952; }
+QToolButton#primary:disabled { background: #649c97; }
+QToolButton#plain:focus, QToolButton#tab:focus, QToolButton#outline:focus { border-color: #8dbdb8; }
+QSplitter::handle { background: #d5dfe6; }
+QSplitter::handle:hover { background: #259989; }
+QTabBar::tab { color: #516572; background: transparent; padding: 7px 16px;
+               border: 0; border-bottom: 3px solid transparent; }
+QTabBar::tab:selected { background: white; color: #086359; font-weight: bold; border-color: #096e66; }
+QTabBar::tab:hover:!selected { background: #e9f2f4; }
+QPlainTextEdit { background: white; color: #17323f; border: 0; padding: 8px; }
+QStatusBar { background: white; border-top: 1px solid #d5dfe6; color: #48606e; padding-left: 6px; }
+QStatusBar::item { border: none; }
+QToolTip { color: #203841; background: white; border: 1px solid #cedde3; padding: 4px; }

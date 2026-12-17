@@ -1,0 +1,48 @@
+name: Build PlotMech for macOS
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test Swift workbook handling
+        run: |
+          xcodebuild -version
+          swift test --package-path macOS
+      - name: Build native app and local engine
+        run: macOS/script/build_and_run.sh --build-only
+      - name: Check packaged generator and resources
+        run: |
+          codesign --verify --deep --strict macOS/dist/PlotMech.app
+          python3 - <<'PY'
+          import json, pathlib, subprocess
+          resources = pathlib.Path("macOS/dist/PlotMech.app/Contents/Resources")
+          assert json.loads((resources / "palette.json").read_text())["light_cyan"] == [15, 140, 207]
+          sheet = json.loads((resources / "Reference.plotmech").read_text())["sheets"][0]
+          request = json.dumps({"action": "source", "sheet": sheet})
+          reply = subprocess.check_output([(resources / "engine/engine").resolve()],
+                                          input=request, text=True, cwd="/tmp")
+          response = json.loads(reply)
+          assert "error" not in response, response
+          source = response["source"]
+          assert "% BEGIN PLOTMECH DATA" in source and "% END PLOTMECH DATA" in source
+          assert "-24.0" in source and r"\end{document}" in source
+          PY
+      - name: Archive app preserving symlinks and permissions
+        run: ditto -c -k --sequesterRsrc --keepParent macOS/dist/PlotMech.app PlotMech.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PlotMech-macOS
+          path: PlotMech.zip
+          if-no-files-found: error

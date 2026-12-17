@@ -1,0 +1,45 @@
+% PlotMech | standalone Gibbs free-energy profile | compile with pdfLaTeX
+% In linked mode, make styling changes outside the generated data block.
+\RequirePackage{fix-cm}
+\documentclass[11pt,tikz,border=2pt]{standalone}
+\usepackage{pgfplots}
+\usepackage{amsmath,graphicx}
+\pgfplotsset{compat=1.17}
+
+% The generated settings define the fonts and line widths used below.
+\pgfplotsset{profile/.style={
+    scale only axis, clip=false,
+    ylabel={$\Delta G \,/\, \big(\mathrm{kcal}\cdot\mathrm{mol}^{-1}\big)$},
+    xtick=\empty, axis x line=none, axis y line=left,
+    axis line style={-}, tick align=outside,
+    tick label style={font=\ProfileFont},
+    ylabel style={font=\AxisFont}
+}}
+\tikzset{
+    plateau/.style={line width=\LevelWidth,line cap=round},
+    link/.style={line width=\LinkWidth,dashed}
+}
+% Arguments for both commands are colour, x start, G start, x end, G end.
+\newcommand{\Connector}[5]{%
+    \draw[link,color=#1] (axis cs:#2,#3) -- (axis cs:#4,#5);}
+\newcommand{\Level}[5]{%
+    \draw[plateau,color=#1] (axis cs:#2,#3) -- (axis cs:#4,#5);}
+
+\newcommand{\State}[2]{\textbf{#1}$_{#2}$}
+\newcommand{\Energy}[1]{$\mathbf{#1}$}
+\newsavebox{\AnnotationBox}
+% Arguments are x, G, vertical offset (pt), maximum width (pt), text.
+\newcommand{\Annotation}[5]{%
+    \node[inner sep=0pt,outer sep=0pt,yshift=#3pt,font=\ProfileFont]
+      at (axis cs:#1,#2) {%
+        \sbox{\AnnotationBox}{#5}%
+        \ifdim\wd\AnnotationBox>#4pt
+          \resizebox{#4pt}{!}{\usebox{\AnnotationBox}}%
+        \else
+          \usebox{\AnnotationBox}%
+        \fi};}
+
+\begin{document}
+% BEGIN PLOTMECH DATA
+% END PLOTMECH DATA
+\end{document}

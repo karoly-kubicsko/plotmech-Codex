@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=PlotMech
+Comment=Create Gibbs free energy profiles with LaTeX
+Categories=Science;Chemistry;
+Exec=plotmech %f
+Terminal=false
+Icon=plotmech
+MimeType=application/x-plotmech;
